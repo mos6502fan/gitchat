@@ -1,7 +1,7 @@
 name: Deploy GitChat to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, feat/gitchat-p2p-messenger]
   workflow_dispatch:
 permissions:
   contents: read
