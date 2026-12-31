@@ -8,7 +8,8 @@ const TABLES = {
   Chats:["id","type","title","createdBy","createdAt","updatedAt"],
   ChatMembers:["chatId","userId","role","joinedAt","lastReadAt"],
   Messages:["id","chatId","senderId","text","attachmentIds","replyTo","editedAt","deletedAt","createdAt"],
-  Attachments:["id","messageId","ownerId","name","mimeType","base64","size","createdAt"],\n  Signals:["id","fromUser","toUser","chatId","kind","payload","createdAt","expiresAt"]
+  Attachments:["id","messageId","ownerId","name","mimeType","base64","size","createdAt"],
+  Signals:["id","fromUser","toUser","chatId","kind","payload","createdAt","expiresAt"]
 };
 function doGet(e) {
   try {
@@ -16,7 +17,8 @@ function doGet(e) {
     if(p.action==="setup") return out_(setup_());
     if(p.action==="me") return out_({ok:true,user:publicUser_(userId)});
     if(p.action==="chats") return out_(chats_(userId));
-    if(p.action==="users") return out_(users_(userId,p.q||""));\n    if(p.action==="signals") return out_(signals_(userId,p.after||""));
+    if(p.action==="users") return out_(users_(userId,p.q||""));
+    if(p.action==="signals") return out_(signals_(userId,p.after||""));
     if(p.action==="messages") return out_(messages_(userId,p.chatId,p.after||""));
     return out_({ok:false,error:"Unknown GET action"});
   } catch(err) { return out_({ok:false,error:String(err.message||err)}); }
@@ -31,7 +33,8 @@ function doPost(e) {
       case "heartbeat": r=heartbeat_(auth_(b.token)); break;
       case "createChat": r=createChat_(auth_(b.token),b); break;
       case "sendMessage": r=sendMessage_(auth_(b.token),b); break;
-      case "uploadAttachment": r=uploadAttachment_(auth_(b.token),b); break;\n      case "sendSignal": r=sendSignal_(auth_(b.token),b); break;
+      case "uploadAttachment": r=uploadAttachment_(auth_(b.token),b); break;
+      case "sendSignal": r=sendSignal_(auth_(b.token),b); break;
       default: throw new Error("Unknown POST action");
     }
     return out_(r);
@@ -95,7 +98,28 @@ function chats_(uid) {
   const members=all_(sh_("ChatMembers")).filter(x=>x.userId===uid), allChats=all_(sh_("Chats")), allMembers=all_(sh_("ChatMembers"));
   return {ok:true,chats:members.map(m=>{const c=allChats.find(x=>x.id===m.chatId);return c?Object.assign({},c,{members:allMembers.filter(x=>x.chatId===c.id).map(x=>x.userId)}):null;}).filter(Boolean)};
 }
-function users_(uid,q) {\n  if(!uid) throw new Error("Authentication required.");\n  const query=String(q||"").trim().toLowerCase();\n  if(query.length<2) return {ok:true,users:[]};\n  const users=all_(sh_("Users")).filter(u=>u.id!==uid&&(u.username.toLowerCase().includes(query)||String(u.displayName||"").toLowerCase().includes(query))).slice(0,20).map(u=>({id:u.id,username:u.username,displayName:u.displayName,avatar:u.avatar,status:u.status,lastSeen:u.lastSeen}));\n  return {ok:true,users};\n}\nfunction sendSignal_(uid,b) {\n  const to=String(b.toUser||""), chatId=String(b.chatId||""), kind=String(b.kind||"");\n  if(!["offer","answer","ice","key","hangup"].includes(kind)) throw new Error("Invalid signal kind.");\n  requireMember_(uid,chatId); requireMember_(to,chatId);\n  const payload=JSON.stringify(b.payload||{}); if(payload.length>12000) throw new Error("Signal payload too large.");\n  const now=new Date(), id=Utilities.getUuid();\n  sh_("Signals").appendRow([id,uid,to,chatId,kind,payload,now.toISOString(),new Date(now.getTime()+10*60*1000).toISOString()]);\n  return {ok:true,id};\n}\nfunction signals_(uid,after) {\n  if(!uid) throw new Error("Authentication required.");\n  const now=Date.now(), rows=all_(sh_("Signals")).filter(s=>s.toUser===uid&&new Date(s.expiresAt).getTime()>now&&(!after||s.createdAt>after));\n  return {ok:true,signals:rows.map(s=>({id:s.id,fromUser:s.fromUser,chatId:s.chatId,kind:s.kind,payload:JSON.parse(s.payload),createdAt:s.createdAt}))};\n}\nfunction messages_(uid,cid,after) {
+function users_(uid,q) {
+  if(!uid) throw new Error("Authentication required.");
+  const query=String(q||"").trim().toLowerCase();
+  if(query.length<2) return {ok:true,users:[]};
+  const users=all_(sh_("Users")).filter(u=>u.id!==uid&&(u.username.toLowerCase().includes(query)||String(u.displayName||"").toLowerCase().includes(query))).slice(0,20).map(u=>({id:u.id,username:u.username,displayName:u.displayName,avatar:u.avatar,status:u.status,lastSeen:u.lastSeen}));
+  return {ok:true,users};
+}
+function sendSignal_(uid,b) {
+  const to=String(b.toUser||""), chatId=String(b.chatId||""), kind=String(b.kind||"");
+  if(!["offer","answer","ice","key","hangup"].includes(kind)) throw new Error("Invalid signal kind.");
+  requireMember_(uid,chatId); requireMember_(to,chatId);
+  const payload=JSON.stringify(b.payload||{}); if(payload.length>12000) throw new Error("Signal payload too large.");
+  const now=new Date(), id=Utilities.getUuid();
+  sh_("Signals").appendRow([id,uid,to,chatId,kind,payload,now.toISOString(),new Date(now.getTime()+10*60*1000).toISOString()]);
+  return {ok:true,id};
+}
+function signals_(uid,after) {
+  if(!uid) throw new Error("Authentication required.");
+  const now=Date.now(), rows=all_(sh_("Signals")).filter(s=>s.toUser===uid&&new Date(s.expiresAt).getTime()>now&&(!after||s.createdAt>after));
+  return {ok:true,signals:rows.map(s=>({id:s.id,fromUser:s.fromUser,chatId:s.chatId,kind:s.kind,payload:JSON.parse(s.payload),createdAt:s.createdAt}))};
+}
+function messages_(uid,cid,after) {
   requireMember_(uid,cid);
   return {ok:true,messages:all_(sh_("Messages")).filter(m=>m.chatId===cid&&(!after||m.createdAt>after)&&!m.deletedAt)};
 }
