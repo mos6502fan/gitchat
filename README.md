@@ -28,9 +28,9 @@ npm run build
 
 ## GitHub Pages deployment
 
-A GitHub Actions workflow at `.github/workflows/pages.yml` builds and deploys the `main` branch to GitHub Pages.
+The workflow at `.github/workflows/pages.yml` builds the Vite app and deploys the generated `dist/` directory. It runs on pushes to `main` and `feat/gitchat-p2p-messenger`, and can also be started manually.
 
-In repository settings, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Once the workflow is on `main`, the site is published at the repository's Pages URL.
+In repository settings, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow publishes the root landing page and the web app under `/app/`.
 
 For local project preview, run `npm run dev`.
 
