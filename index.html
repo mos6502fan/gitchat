@@ -1,2 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0d1117"/><meta name="description" content="GitChat — peer-to-peer conversations, inspired by GitHub."/><title>GitChat</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="GitChat is a community-minded peer-to-peer messenger with a GitHub-inspired interface." />
+  <title>GitChat — conversations, connected</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1f3a5b 0,transparent 55%),#0d1117}
+    a{color:inherit;text-decoration:none}.wrap{max-width:1080px;margin:auto;padding:28px 28px 56px}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30363d;padding:8px 0 22px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:-.4px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#58a6ff,#8957e5);display:grid;place-items:center;color:white}
+    .tag{font-size:11px;color:#8b949e;border:1px solid #30363d;border-radius:20px;padding:4px 8px;letter-spacing:.08em}
+    .hero{padding:110px 0 92px;max-width:760px}.eyebrow{color:#79c0ff;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(48px,8vw,82px);line-height:1.02;letter-spacing:-.065em;margin:20px 0 22px}.hero p{font-size:19px;line-height:1.7;color:#9da7b3;max-width:650px;margin:0 0 34px}
+    .actions{display:flex;gap:13px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-radius:9px;font-weight:700;border:1px solid #3d444d;background:#161b22}.primary{background:#238636;border-color:#2ea043;color:white;box-shadow:0 5px 20px #23863630}.btn:hover{filter:brightness(1.13)}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}.feature{border:1px solid #30363d;background:#161b22b8;border-radius:14px;padding:22px}.feature .ico{font-size:22px}.feature h3{margin:15px 0 8px;font-size:16px}.feature p{margin:0;color:#8b949e;line-height:1.6;font-size:14px}
+    footer{border-top:1px solid #30363d;margin-top:70px;padding-top:22px;color:#768390;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:680px){.wrap{padding:20px}.hero{padding:78px 0 62px}.features{grid-template-columns:1fr}h1{font-size:54px}.hero p{font-size:17px}}
+  </style>
+</head>
+<body><div class="wrap">
+  <header><a class="brand" href="./"><span class="mark">✦</span> GitChat <span class="tag">PROJECT</span></a><a href="https://github.com/mos6502fan/gitchat" target="_blank" rel="noreferrer" class="tag">GitHub ↗</a></header>
+  <main>
+    <section class="hero"><div class="eyebrow">A new way to stay connected</div><h1>Conversations.<br/>Connected.</h1><p>GitChat is a GitHub-inspired messenger project exploring simple conversations, peer-to-peer communication, and a clean interface across your devices.</p><div class="actions"><a class="btn primary" href="./app/">Go To Web <span aria-hidden="true">→</span></a><a class="btn" href="https://github.com/mos6502fan/gitchat" target="_blank" rel="noreferrer">View on GitHub ↗</a></div></section>
+    <section class="features" aria-label="Project principles">
+      <article class="feature"><div class="ico">⌘</div><h3>GitHub-inspired</h3><p>A familiar, focused workspace with dark and light appearance options.</p></article>
+      <article class="feature"><div class="ico">↔</div><h3>Peer-to-peer vision</h3><p>Designed around direct communication, with WebRTC planned for media and calls.</p></article>
+      <article class="feature"><div class="ico">◈</div><h3>Open development</h3><p>Built in the open. Follow the project and its progress on GitHub.</p></article>
+    </section>
+  </main>
+  <footer><span>GitChat · Independent project</span><span>Early development preview</span></footer>
+</div></body></html>
