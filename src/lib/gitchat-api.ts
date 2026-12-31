@@ -21,5 +21,7 @@ export const gitChatApi={
  messages:(token:string,chatId:string,after="")=>call<{messages:Message[]}>("messages",{token,chatId,after},"GET"),
  createChat:(token:string,memberIds:string[],title="")=>call<{chatId:string}>("createChat",{token,memberIds,title}),
  sendMessage:(token:string,chatId:string,text:string,replyTo="")=>call<{message:Message}>("sendMessage",{token,chatId,text,replyTo}),
- uploadAttachment:(token:string,name:string,mimeType:string,base64:string)=>call<{attachmentId:string}>("uploadAttachment",{token,name,mimeType,base64})
+ uploadAttachment:(token:string,name:string,mimeType:string,base64:string)=>call<{attachmentId:string}>("uploadAttachment",{token,name,mimeType,base64}),
+ sendSignal:(token:string,toUser:string,chatId:string,kind:string,payload:unknown)=>call<{id:string}>("sendSignal",{token,toUser,chatId,kind,payload}),
+ signals:(token:string,after="")=>call<{signals:{id:string;fromUser:string;chatId:string;kind:string;payload:unknown;createdAt:string}[]}>("signals",{token,after},"GET")
 };
