@@ -16,6 +16,7 @@ function doGet(e) {
     if(p.action==="setup") return out_(setup_());
     if(p.action==="me") return out_({ok:true,user:publicUser_(userId)});
     if(p.action==="chats") return out_(chats_(userId));
+    if(p.action==="users") return out_(users_(userId,p.q||""));
     if(p.action==="messages") return out_(messages_(userId,p.chatId,p.after||""));
     return out_({ok:false,error:"Unknown GET action"});
   } catch(err) { return out_({ok:false,error:String(err.message||err)}); }
@@ -94,7 +95,7 @@ function chats_(uid) {
   const members=all_(sh_("ChatMembers")).filter(x=>x.userId===uid), allChats=all_(sh_("Chats")), allMembers=all_(sh_("ChatMembers"));
   return {ok:true,chats:members.map(m=>{const c=allChats.find(x=>x.id===m.chatId);return c?Object.assign({},c,{members:allMembers.filter(x=>x.chatId===c.id).map(x=>x.userId)}):null;}).filter(Boolean)};
 }
-function messages_(uid,cid,after) {
+function users_(uid,q) {\n  if(!uid) throw new Error("Authentication required.");\n  const query=String(q||"").trim().toLowerCase();\n  if(query.length<2) return {ok:true,users:[]};\n  const users=all_(sh_("Users")).filter(u=>u.id!==uid&&(u.username.toLowerCase().includes(query)||String(u.displayName||"").toLowerCase().includes(query))).slice(0,20).map(u=>({id:u.id,username:u.username,displayName:u.displayName,avatar:u.avatar,status:u.status,lastSeen:u.lastSeen}));\n  return {ok:true,users};\n}\nfunction messages_(uid,cid,after) {
   requireMember_(uid,cid);
   return {ok:true,messages:all_(sh_("Messages")).filter(m=>m.chatId===cid&&(!after||m.createdAt>after)&&!m.deletedAt)};
 }
