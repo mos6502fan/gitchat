@@ -29,7 +29,7 @@ export async function decryptText(key: CryptoKey, envelope: EncryptedEnvelope): 
   const clear = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(envelope.iv) }, key, fromBase64(envelope.data));
   return decoder.decode(clear);
 }
-export function createPeerConnection(iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }): RTCPeerConnection {
+export function createPeerConnection(iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }]): RTCPeerConnection {
   return new RTCPeerConnection({ iceServers, bundlePolicy: "max-bundle" });
 }
 export async function createDataChannelOffer(pc: RTCPeerConnection): Promise<RTCSessionDescriptionInit> {
