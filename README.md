@@ -1,40 +1,48 @@
 # GitChat
 
-A responsive, GitHub-inspired peer-to-peer messenger.
+A responsive, GitHub-inspired peer-to-peer messenger. The static frontend is designed for **GitHub Pages**.
 
-## Architecture
+## Hosting model
 
-- **Client:** React + TypeScript + Vite.
-- **Identity:** GitHub OAuth handled by the signaling server; OAuth secrets stay server-side.
-- **Signaling/presence:** WebSocket server.
-- **Transport:** WebRTC data channels for peer-to-peer messages and file transfer; WebRTC media tracks for audio/video calls.
-- **Local data:** IndexedDB stores conversations on each device. In a P2P design, message history is not centrally backed up.
-- **Account limit:** enforced by the server configuration.
+- **GitHub Pages:** serves the React/Vite static frontend only.
+- **External signaling service:** required for WebSocket presence and WebRTC offer/answer/ICE exchange. Pages cannot host a WebSocket backend.
+- **WebRTC:** intended transport for direct messages, files, voice messages and audio/video calls.
+- **GitHub OAuth:** must be completed through a safe public-client flow or an external auth service. Never put a GitHub OAuth client secret in Pages frontend code.
+- **Account limit:** must be enforced by the external identity/signaling service. A client-side-only limit is not secure.
+
+## Current implementation status
+
+The repository currently contains the initial responsive UI foundation: GitHub-inspired dark/light themes, Midnight and Liquid Glass appearance presets, a custom CSS preview loader, conversation list, local demo messages, composer and responsive mobile layout.
+
+**This is not yet a production-ready messenger.** The current UI does not establish peer connections, authenticate users, synchronize messages, upload files to peers, or make calls. The composer is a local preview only. These features require the external signaling/auth infrastructure described above.
 
 ## Development
 
 Requirements: Node.js 20+.
 
 ```sh
-cp .env.example .env
 npm install
 npm run dev
+npm run build
 ```
 
-The Vite client runs on http://localhost:5173 and the signaling/API server on http://localhost:8787.
+## GitHub Pages deployment
 
-Configure a GitHub OAuth App with callback URL `http://localhost:8787/auth/github/callback`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`.
+A GitHub Actions workflow at `.github/workflows/pages.yml` builds and deploys the `main` branch to GitHub Pages.
 
-## Important limitations
+In repository settings, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Once the workflow is on `main`, the site is published at the repository's Pages URL.
 
-- The signaling server must be reachable by both peers. For production, deploy it behind HTTPS/WSS.
-- WebRTC connectivity can require STUN/TURN. Configure `VITE_STUN_URL` and `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL` for networks that block direct connectivity.
-- P2P message history is stored locally, not on the signaling server. If both peers are offline, delivery waits until a peer reconnects; this first version does not promise durable server-side delivery.
-- Mesh group calls and group data channels have practical participant limits. A production-scale group-call service would need an SFU.
-- CSS themes can be selected in-app; custom CSS is imported locally by the browser and is not uploaded to the server.
+For local project preview, run `npm run dev`.
 
-## Scripts
+## External service configuration
 
-- `npm run dev` — client and server in development.
-- `npm run build` — type-check and build the client.
-- `npm run start` — run the production signaling server.
+Copy `.env.example` to `.env` for local Vite configuration. Set `VITE_SIGNALING_URL` to a deployed secure WebSocket endpoint (WSS). Configure STUN/TURN there as needed. Values prefixed with `VITE_` are public and must never contain secrets.
+
+A production signaling service must:
+- authenticate GitHub identities server-side or validate a secure public-client OAuth flow;
+- enforce the configured account cap and rate limits;
+- relay WebRTC signaling messages and presence only;
+- avoid storing message plaintext if the product promises P2P privacy;
+- support STUN/TURN configuration and abuse protection.
+
+P2P group mesh is suitable only for small groups. Larger group calls require an SFU, which is an external media service and not hosted by GitHub Pages.
