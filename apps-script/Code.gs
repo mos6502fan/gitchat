@@ -41,8 +41,7 @@ function doPost(e) {
   } catch(err) { return out_({ok:false,error:String(err.message||err)}); }
 }
 function setup_() {
-  const ss=SpreadsheetApp.getActiveSpreadsheet();
-  if(!ss) throw new Error("Bind this script to the GitChat spreadsheet first.");
+  const ss=getSpreadsheet_();
   Object.keys(TABLES).forEach(n=>{
     let s=ss.getSheetByName(n); if(!s)s=ss.insertSheet(n);
     const h=TABLES[n];
@@ -143,7 +142,8 @@ function uploadAttachment_(uid,b) {
 function requireMember_(uid,cid){if(!find2_(sh_("ChatMembers"),"chatId",cid,"userId",uid))throw new Error("Not a member of this chat.");}
 function publicUser_(id){const s=sh_("Users"),r=find_(s,"id",id);if(!r)throw new Error("User not found.");const u=obj_(s,r);delete u.passwordHash;delete u.salt;return u;}
 function hash_(p,s){return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s+p,Utilities.Charset.UTF_8));}
-function sh_(n){const s=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n);if(!s)throw new Error("Run setup first; missing sheet "+n);return s;}
+function getSpreadsheet_(){const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");const ss=id?SpreadsheetApp.openById(id):SpreadsheetApp.getActiveSpreadsheet();if(!ss)throw new Error("Spreadsheet not configured. In Apps Script: Project Settings → Script Properties, set SPREADSHEET_ID to your Google Sheets ID.");return ss;}
+function sh_(n){const s=getSpreadsheet_().getSheetByName(n);if(!s)throw new Error("Run setup first; missing sheet "+n);return s;}
 function all_(s){const v=s.getDataRange().getValues(),h=v[0]||[];return v.slice(1).filter(r=>r[0]!=="").map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i] instanceof Date?r[i].toISOString():r[i]])));}
 function find_(s,k,v){return find2_(s,k,v,null,null);}
 function find2_(s,k,v,k2,v2){const a=s.getDataRange().getValues(),h=a[0]||[],i=h.indexOf(k),j=k2?h.indexOf(k2):-1;for(let n=1;n<a.length;n++)if(String(a[n][i])===String(v)&&(j<0||String(a[n][j])===String(v2)))return n+1;return 0;}
