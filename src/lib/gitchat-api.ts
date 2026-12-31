@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_GITCHAT_API_URL || "";
+const API_URL = import.meta.env.VITE_GITCHAT_API_URL || "https://script.google.com/macros/s/AKfycbwJF-xGRs1pDTRsQGsX5IjUDz2Y1hNttIYvesWiXBnaMLyexRSXaCi_1-OPzmrSHjhV/exec";
 export type ApiResult<T> = T & {ok:boolean;error?:string};
 export type Chat = {id:string;type:"direct"|"group";title:string;members:string[];updatedAt:string};
 export type Message = {id:string;chatId:string;senderId:string;text:string;attachmentIds:string[]|string;replyTo:string;createdAt:string};
